@@ -37,8 +37,14 @@ class MrzReaderView: MrzReaderViewBase {
 			self.removeBoxes()
 		}
 		
-		// Build and validate TD3 MRZ from this frame only.
-		guard let mrzString = parseTd3Mrz(from: recognizedStrings) else {
+		// Build and validate MRZ for the selected document type from this frame only.
+		let mrzString: String?
+		if docType == "ID_CARD" {
+			mrzString = parseTd1Mrz(from: recognizedStrings)
+		} else {
+			mrzString = parseTd3Mrz(from: recognizedStrings)
+		}
+		guard let mrzString else {
 			return
 		}
 		showString(string: mrzString)
@@ -71,6 +77,8 @@ class MrzReaderViewBase: UIView, AVCaptureVideoDataOutputSampleBufferDelegate {
   var previewLayer: AVCaptureVideoPreviewLayer!
 	var maskLayer = CAShapeLayer()
 	private var onMRZRead: RCTBubblingEventBlock?
+	/// Document type from JS: "PASSPORT" (TD3) or "ID_CARD" (TD1).
+	var docType: String = "PASSPORT"
     // Device orientation. Updated whenever the orientation changes to a
 	// different supported orientation.
 	var currentOrientation = UIDeviceOrientation.portrait
@@ -168,8 +176,9 @@ class MrzReaderViewBase: UIView, AVCaptureVideoDataOutputSampleBufferDelegate {
   	// MARK: - Setup
 	
 	func calculateRegionOfInterest() {
-		// Fixed ROI: full width and quarter height (normalized coordinates).
-		let size = CGSize(width: 1.0, height: 0.25)
+		// TD1 has 3 lines so use a taller ROI than TD3's 2-line strip.
+		let roiHeight: CGFloat = docType == "ID_CARD" ? 0.32 : 0.25
+		let size = CGSize(width: 1.0, height: roiHeight)
 		// Make it centered.
 		regionOfInterest.origin = CGPoint(x: (1 - size.width) / 2, y: (1 - size.height) / 2)
 		regionOfInterest.size = size
@@ -332,6 +341,13 @@ class MrzReaderViewBase: UIView, AVCaptureVideoDataOutputSampleBufferDelegate {
 
   @objc func setOnMRZRead(_ callback: @escaping RCTBubblingEventBlock) {
       self.onMRZRead = callback
+  }
+
+  @objc func setDocType(_ docType: String) {
+    self.docType = docType
+    DispatchQueue.main.async {
+      self.calculateRegionOfInterest()
+    }
   }
 
   override func layoutSubviews() {

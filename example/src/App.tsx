@@ -42,6 +42,7 @@ export default function App() {
         <MrzReaderView
           cameraSelector={CameraSelector.Back}
           docType={DocType.Passport}
+          // docType={DocType.ID} // TD1 ID card
           style={styles.box}
           resizeMode={ResizeMode.CONTAIN}
           onMRZRead={(mrz) => {

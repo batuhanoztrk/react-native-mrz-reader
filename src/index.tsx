@@ -50,22 +50,13 @@ const MrzReaderView =
       };
 
 const MrzReader = (props: MrzReaderProps) => {
-  const { onMRZRead, docType, cameraSelector } = props;
+  const { onMRZRead, cameraSelector } = props;
   const onMRZReadIOS = useCallback(
     (event: any) => {
       onMRZRead(event.nativeEvent.mrz);
     },
     [onMRZRead]
   );
-  useEffect(() => {
-    if (Platform.OS === 'ios') {
-      if (docType !== DocType.Passport) {
-        throw new Error(
-          `Only passport document type is supported on iOS. Received docType: "${docType}"`
-        );
-      }
-    }
-  }, [docType]);
   useEffect(() => {
     if (Platform.OS === 'ios') {
       if (cameraSelector && cameraSelector !== CameraSelector.Back) {

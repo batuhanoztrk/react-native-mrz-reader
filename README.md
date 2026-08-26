@@ -2,8 +2,6 @@
 
 Reads MRZ field for React Native (Both iOS and Android)
 
-> **_NOTE:_** IOS Version only supports TD3 format Passport MRZ (doesn't support id cards), and only supports back camera.
-
 ## Installation
 
 1. **Install the Plugin**:
@@ -16,7 +14,6 @@ Reads MRZ field for React Native (Both iOS and Android)
    ```
 3. **iOS Additional Setup**: Modify your Info.plist to include necessary Camera usage descriptions.
    ```xml
-   <key>NSCameraUsageDescription</key>
    <string>This app requires Camera access to verify your identity.</string>
    ```
 4. **Android Additional Setup**: Add Camera permissions in your AndroidManifest.xml.
@@ -77,7 +74,7 @@ import MrzReader, { CameraSelector, DocType } from 'react-native-mrz-reader';
 
 <MrzReader
   style={{ width: '100%', height: '100%' }}
-  docType={DocType.Passport}
+  docType={DocType.Passport} // or DocType.ID for TD1 ID cards
   cameraSelector={CameraType.Back}
   resizeMode={ResizeMode.CONTAIN}
   onMRZRead={(mrz: string) => {
