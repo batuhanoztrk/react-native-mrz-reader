@@ -41,7 +41,7 @@ class CameraPreviewView @JvmOverloads constructor(
   private val mainCoroutineScope = CoroutineScope(Dispatchers.Main)
 
   private val mrzReaderAnalyzer = MrzReaderAnalyzer(reactContext)
-  private val cameraExecutor: ExecutorService = Executors.newSingleThreadExecutor()
+  private var cameraExecutor: ExecutorService = Executors.newSingleThreadExecutor()
   private lateinit var surfaceProvider: Preview.SurfaceProvider
   private var cameraProvider: ProcessCameraProvider? = null
 
@@ -137,7 +137,14 @@ class CameraPreviewView @JvmOverloads constructor(
     cameraExecutor.shutdown()
   }
 
+  private fun ensureCameraExecutor() {
+    if (cameraExecutor.isShutdown || cameraExecutor.isTerminated) {
+      cameraExecutor = Executors.newSingleThreadExecutor()
+    }
+  }
+
   private fun startCamera() {
+    ensureCameraExecutor()
     val cameraProviderFuture = ProcessCameraProvider.getInstance(reactContext)
 
     val resolutionSelector =
